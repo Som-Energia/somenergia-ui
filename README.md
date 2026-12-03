@@ -42,8 +42,52 @@ import { tokens } from "@somenergia/somenergia-ui"
 Projects without MUI should install `@somenergia/design-tokens` alone and import its CSS custom
 properties (`@somenergia/design-tokens/tokens.css`).
 
-`GlobalTheming` sets `data-theme` on `<html>` following the color mode, so plain CSS using the tokens
-and MUI components always match.
+`GlobalTheming` sets `data-theme` on `<html>` so plain CSS using the tokens follows the same
+light/dark mode as MUI. Custom MUI theme values do not update the CSS custom properties.
+
+## Customizing the theme
+
+Tokens provide the defaults, not fixed component styles. Pass a theme factory to `GlobalTheming`
+to extend them for your project. The factory receives the active dark-mode boolean:
+
+```jsx
+import { GlobalTheming, SomEnergiaTheme } from "@somenergia/somenergia-ui"
+
+const customTheme = (isDarkMode) =>
+  SomEnergiaTheme(isDarkMode, {
+    palette: {
+      primary: { main: "#006699", dark: "#004466", contrastText: "#ffffff" },
+      borderStrong: "#708090",
+      focusRing: "#006699",
+      chartlines: { production: "#006699" },
+    },
+    typography: { fontFamily: "Arial, sans-serif" },
+    spacing: 8,
+    shape: { buttonBorderRadius: "6px" },
+  })
+
+<GlobalTheming customTheme={customTheme}>
+  <App />
+</GlobalTheming>
+```
+
+Components read the active MUI theme, including:
+
+- Standard `palette`, `typography` and `spacing` values.
+- `palette.borderStrong` and `palette.focusRing` for outlined buttons and focus indicators.
+- `palette.chartlines`: `production`, `foreseen`, `grid`, `gridSoft`, `axisLabel`, `cursor`
+  and `tooltipTitle` for charts and summaries.
+- `shape.buttonBorderRadius` for buttons, and `typography.buttonSmall` for small `SomButton`s
+  (`typography.button` for medium and `typography.body1` for large).
+
+Use `SomEnergiaTheme(isDarkMode, overrides)` to retain these library-specific defaults. Overrides
+are merged before MUI builds the theme, so font-family and spacing changes propagate correctly.
+Related palette values already supplied by the defaults (such as `dark` and `contrastText`) should
+be overridden explicitly when needed. Standard alerts use the active status palette's `light`
+background, `dark` text and `main` icon color.
+
+`SomButton` also supports `components.SomButton.styleOverrides.root` for global component styling,
+and its `sx` prop for local overrides.
 
 ## Configuring i18n on your project with somenergia-ui components
 

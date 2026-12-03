@@ -1,3 +1,5 @@
+import { useTheme } from "@mui/material/styles"
+
 import PropTypes from "prop-types"
 import {
   CartesianGrid,
@@ -10,7 +12,6 @@ import {
   YAxis,
 } from "recharts"
 
-import useTokenColors from "../hooks/TokenColors"
 import {
   domainFromData,
   formatDecimal,
@@ -30,7 +31,7 @@ function CurveChart({
   Ylegend = "kWh",
   displaced = false,
 }) {
-  const chartColor = useTokenColors().chart
+  const chartColor = useTheme().palette.chartlines
   setChartLang(lang)
   const mixedData = mergeData(data, compareData)
 

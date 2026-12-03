@@ -14,10 +14,10 @@ const i18n = i18next.createInstance()
 i18n.use(initReactI18next).init({ lng: "es", resources: {} })
 registerSomEnergiaI18n(i18n)
 
-const renderHeader = (props) =>
+const renderHeader = (props, theme = SomEnergiaTheme(false)) =>
   render(
     <I18nextProvider i18n={i18n}>
-      <ThemeProvider theme={SomEnergiaTheme(false)}>
+      <ThemeProvider theme={theme}>
         <SomHeader {...props} />
       </ThemeProvider>
     </I18nextProvider>,
@@ -28,6 +28,28 @@ describe("SomHeader component", () => {
     renderHeader()
 
     expect(screen.getByRole("img", { name: "Som Energia" })).toBeInTheDocument()
+  })
+
+  test("uses the consumer palette and spacing", () => {
+    renderHeader(
+      {},
+      SomEnergiaTheme(false, {
+        spacing: 10,
+        palette: {
+          text: { primary: "#123456" },
+          divider: "#654321",
+          background: { paper: "#abcdef" },
+        },
+      }),
+    )
+
+    expect(screen.getByRole("banner")).toHaveStyle({
+      color: "#123456",
+      borderBottomColor: "#654321",
+      backgroundColor: "#abcdef",
+      padding: "20px 25px",
+      gap: "20px",
+    })
   })
 
   test("shows the title when given", () => {

@@ -1,3 +1,5 @@
+import { useTheme } from "@mui/material/styles"
+
 import PropTypes from "prop-types"
 import {
   Bar,
@@ -12,7 +14,6 @@ import {
   YAxis,
 } from "recharts"
 
-import useTokenColors from "../hooks/TokenColors"
 import {
   buildTicks,
   formatDecimal,
@@ -37,7 +38,7 @@ function SummaryPeriodChart({
   displaced = false,
   scale = "band",
 }) {
-  const chartColor = useTokenColors().chart
+  const chartColor = useTheme().palette.chartlines
   setChartLang(lang)
   return (
     <div style={{ height: "450px" }}>

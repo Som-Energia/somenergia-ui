@@ -1,29 +1,70 @@
 import MuiButton from "@mui/material/Button"
-
-import tokens from "@somenergia/design-tokens"
+import { styled } from "@mui/material/styles"
 
 import PropTypes from "prop-types"
 
-import useTokenColors from "../hooks/TokenColors"
-
-const sizes = {
-  small: {
-    ...tokens.text.buttonS,
-    padding: `${tokens.space[2]} ${tokens.space[4]}`,
-  },
-  medium: {
-    ...tokens.text.buttonM,
-    padding: `${tokens.space[3]} ${tokens.space[5]}`,
-  },
-  large: {
-    ...tokens.text.bodyM,
-    padding: `${tokens.space[3]} ${tokens.space[6]}`,
-  },
+// Padding values are multipliers of theme.spacing, not pixels.
+const sizeStyles = {
+  small: { typography: "buttonSmall", padding: [1, 2] },
+  medium: { typography: "button", padding: [1.5, 2.5] },
+  large: { typography: "body1", padding: [1.5, 3] },
 }
 
+function getSizeStyles(theme, size) {
+  const { typography, padding } = sizeStyles[size]
+  let textStyle = theme.typography[typography]
+
+  // The custom small variant inherits the standard button font family.
+  if (size === "small") {
+    textStyle = { ...theme.typography.button, ...textStyle }
+  }
+
+  return { ...textStyle, padding: theme.spacing(...padding) }
+}
+
+function getVariantStyles(palette, variant, color) {
+  if (variant === "contained") {
+    return {
+      border: "1px solid transparent",
+      "&:hover": { backgroundColor: palette[color].dark },
+    }
+  }
+
+  return {
+    color: palette.text.primary,
+    borderColor: palette.borderStrong ?? palette.divider,
+    "&:hover": {
+      backgroundColor: palette.primary.main,
+      color: palette.primary.contrastText,
+      borderColor: "transparent",
+    },
+  }
+}
+
+const StyledButton = styled(MuiButton, {
+  name: "SomButton",
+  slot: "Root",
+})(({ theme, size, variant, color }) => {
+  const { palette, shape } = theme
+  const focusColor = palette.focusRing ?? palette.text.primary
+
+  return {
+    ...getSizeStyles(theme, size),
+    ...getVariantStyles(palette, variant, color),
+    minWidth: 0,
+    borderRadius: shape.buttonBorderRadius ?? shape.borderRadius,
+    textTransform: "none",
+    "&::first-letter": { textTransform: "uppercase" },
+    "&:focus-visible": {
+      outline: `2px solid ${focusColor}`,
+      outlineOffset: "2px",
+    },
+  }
+})
+
 /**
- * Som Energia button styled from @somenergia/design-tokens.
- * It follows the light and dark color modes of SomEnergiaTheme.
+ * Som Energia button styled from the active MUI theme.
+ * SomEnergiaTheme provides the default styles from design tokens.
  */
 function SomButton({
   primary = false,
@@ -32,44 +73,19 @@ function SomButton({
   label,
   ...props
 }) {
-  const color = useTokenColors()
   const filled = primary || danger
   const palette = danger ? "error" : "primary"
 
   return (
-    <MuiButton
+    <StyledButton
       type="button"
       variant={filled ? "contained" : "outlined"}
       color={palette}
+      size={size}
       disableElevation
-      sx={{
-        ...sizes[size],
-        minWidth: 0,
-        borderRadius: tokens.radius.xl,
-        textTransform: "none",
-        "&::first-letter": { textTransform: "uppercase" },
-        ...(filled
-          ? {
-              border: "1px solid transparent",
-              "&:hover": { backgroundColor: `${palette}.dark` },
-            }
-          : {
-              color: color.text,
-              borderColor: color.borderStrong,
-              "&:hover": {
-                backgroundColor: "primary.main",
-                color: "primary.contrastText",
-                borderColor: "transparent",
-              },
-            }),
-        "&:focus-visible": {
-          outline: `2px solid ${color.focusRing}`,
-          outlineOffset: "2px",
-        },
-      }}
       {...props}>
       {label}
-    </MuiButton>
+    </StyledButton>
   )
 }
 

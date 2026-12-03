@@ -14,7 +14,10 @@
 - Storybook: branded manager (logo, favicon, Outfit) and `data-theme` synced with the toolbar theme
 - New: `tokens` re-exported from `@somenergia/somenergia-ui`
 - New: `GlobalTheming` sets `data-theme` on `<html>` following the color mode
-- Refactor: `SomEnergiaTheme`, charts and buttons read colors from tokens
+- Refactor: tokens provide theme defaults; charts, buttons and headers read styles from the active MUI theme
+- New: `SomEnergiaTheme(isDarkMode, overrides)` merges project overrides before building the theme
+- New: customizable `palette.borderStrong`, `palette.focusRing`, full `palette.chartlines`,
+  `shape.buttonBorderRadius`, `typography.buttonSmall` and `components.SomButton.styleOverrides.root`
 - BREAKING: tokens and `SomEnergiaTheme` follow the somenergia.coop palette
   (primary `#cdff80`, text `#0b2e34`, accent `#97d700`, own dark palette with `#061c20` background)
 - BREAKING: `tokens.fontFamily` is now `tokens.font.family`

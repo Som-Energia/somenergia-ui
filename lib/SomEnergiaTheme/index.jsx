@@ -1,4 +1,5 @@
 import { createTheme, responsiveFontSizes } from "@mui/material"
+import { deepmerge } from "@mui/utils"
 
 import tokens from "@somenergia/design-tokens"
 
@@ -21,25 +22,29 @@ const standardTypographies = [
 
 const customTypographies = ["pagetitle", "pagesubtitle", "homeButtons"]
 
-export default function SomEnergiaTheme(isDarkMode) {
-  const color = isDarkMode ? tokens.color.dark : tokens.color.light
-  const { text } = tokens
-  // Standard alerts use the WCAG AA *-surface / *-text token pairs
-  // instead of colors MUI derives from the base status color.
-  const alertVariants = ["error", "warning", "success", "info"].map(
-    (severity) => {
-      const status = severity === "error" ? "danger" : severity
+// Use the status surface/text pairs instead of MUI's derived alert colors.
+// Read the active theme so consumer overrides also apply to alerts.
+const alertVariants = ["error", "warning", "success", "info"].map(
+  (severity) => ({
+    props: { variant: "standard", severity },
+    style: ({ theme }) => {
+      const status = theme.palette[severity]
+
       return {
-        props: { variant: "standard", severity },
-        style: {
-          backgroundColor: color[`${status}Surface`],
-          color: color[`${status}Text`],
-          "& .MuiAlert-icon": { color: color[status] },
-        },
+        backgroundColor: status.light,
+        color: status.dark,
+        "& .MuiAlert-icon": { color: status.main },
       }
     },
-  )
-  const theme = createTheme({
+  }),
+)
+
+export default function SomEnergiaTheme(isDarkMode, overrides = {}) {
+  const color = isDarkMode ? tokens.color.dark : tokens.color.light
+  const { text } = tokens
+
+  const defaults = {
+    spacing: parseFloat(tokens.space[2]) * 16,
     components: {
       MuiAlert: {
         styleOverrides: { root: { variants: alertVariants } },
@@ -48,6 +53,7 @@ export default function SomEnergiaTheme(isDarkMode) {
     shape: {
       // MUI multiplies borderRadius as a number of px
       borderRadius: parseFloat(tokens.radius.sm) * 16,
+      buttonBorderRadius: tokens.radius.xl,
     },
     typography: {
       fontFamily: tokens.font.family,
@@ -67,6 +73,7 @@ export default function SomEnergiaTheme(isDarkMode) {
       body2: text.bodyS,
       caption: text.bodyXs,
       button: text.buttonM,
+      buttonSmall: text.buttonS,
       // Custom variant for home page paragraphs
       homeButtons: {
         fontSize: 22,
@@ -95,6 +102,8 @@ export default function SomEnergiaTheme(isDarkMode) {
         paper: color.surface,
       },
       divider: color.border,
+      borderStrong: color.borderStrong,
+      focusRing: color.focusRing,
       text: {
         primary: color.text,
         secondary: color.textMuted,
@@ -140,12 +149,14 @@ export default function SomEnergiaTheme(isDarkMode) {
         contentDark: color.table.contentDark,
         line: color.table.line,
       },
-      chartlines: {
-        production: color.chart.production,
-        foreseen: color.chart.foreseen,
-      },
+      chartlines: { ...color.chart },
     },
-  })
+  }
+
+  // Merge options before MUI calculates typography, spacing and palette values.
+  const options = deepmerge(defaults, overrides)
+  const theme = createTheme(options)
+
   return responsiveFontSizes(theme, {
     variants: standardTypographies.concat(customTypographies),
   })

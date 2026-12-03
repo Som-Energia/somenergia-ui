@@ -4,11 +4,9 @@ import Box from "@mui/material/Box"
 import Typography from "@mui/material/Typography"
 
 import Logo from "@somenergia/brand/logos/logo-mono.svg?react"
-import tokens from "@somenergia/design-tokens"
 
 import PropTypes from "prop-types"
 
-import useTokenColors from "../hooks/TokenColors"
 import { useTranslation } from "../i18n"
 import SomButton from "../SomButton"
 
@@ -18,7 +16,6 @@ import SomButton from "../SomButton"
  */
 function SomHeader({ title, user = null, onLogin, onLogout, onCreateAccount }) {
   const { t } = useTranslation()
-  const color = useTokenColors()
 
   return (
     <Box
@@ -27,13 +24,15 @@ function SomHeader({ title, user = null, onLogin, onLogout, onCreateAccount }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        gap: tokens.space[4],
-        padding: `${tokens.space[4]} ${tokens.space[5]}`,
-        borderBottom: `1px solid ${color.border}`,
+        gap: 2,
+        py: 2,
+        px: 2.5,
+        borderBottom: 1,
+        borderColor: "divider",
         backgroundColor: "background.paper",
-        color: color.text,
+        color: "text.primary",
       }}>
-      <Box sx={{ display: "flex", alignItems: "center", gap: tokens.space[3] }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
         <Logo
           role="img"
           aria-label="Som Energia"
@@ -45,12 +44,12 @@ function SomHeader({ title, user = null, onLogin, onLogout, onCreateAccount }) {
           </Typography>
         )}
       </Box>
-      <Box sx={{ display: "flex", alignItems: "center", gap: tokens.space[2] }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
         {user ? (
           <>
             <Typography
               variant="body2"
-              sx={{ color: "text.secondary", marginRight: tokens.space[2] }}>
+              sx={{ color: "text.secondary", marginRight: 1 }}>
               <Trans
                 t={t}
                 i18nKey="SOM_HEADER.WELCOME"
