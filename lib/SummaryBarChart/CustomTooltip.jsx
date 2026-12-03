@@ -1,5 +1,6 @@
 import { Paper, Typography } from "@mui/material"
 import Box from "@mui/material/Box"
+import { useTheme } from "@mui/material/styles"
 import { alpha } from "@mui/system/colorManipulator"
 
 import dayjs from "dayjs"
@@ -15,6 +16,7 @@ export const CustomTooltip = ({
   showTooltipKeys,
   displaced = false,
 }) => {
+  const chartColor = useTheme().palette.chartlines
   if (active && payload && payload.length) {
     const date = dayjs(payload[0].payload.date)
     const formatWithHour = formatTooltipLabel(
@@ -36,7 +38,7 @@ export const CustomTooltip = ({
           <Typography
             variant="subtitle2"
             sx={{
-              color: "#585857",
+              color: chartColor.tooltipTitle,
               fontWeight: "bold",
             }}>{`${formatWithHour}`}</Typography>
           <Box p={1}>

@@ -1,7 +1,15 @@
 import { Box, Typography } from "@mui/material"
+import { useTheme } from "@mui/material/styles"
 
 export default function SummaryDisplay(props) {
-  const { value, valueUnit, title, description, color = "primary" } = props
+  const {
+    value,
+    valueUnit,
+    title,
+    description,
+    color: valueColor = "primary",
+  } = props
+  const { palette } = useTheme()
 
   const formatValue = (value) => {
     return Number.isNaN(value)
@@ -13,7 +21,10 @@ export default function SummaryDisplay(props) {
     <>
       <Box
         sx={{
-          color: color === "primary" ? "#96b633" : "#f2970f",
+          color:
+            valueColor === "primary"
+              ? palette.chartlines.production
+              : palette.chartlines.foreseen,
           justifyContent: "flex-end",
           display: "flex",
           gap: "0.6em",
@@ -53,7 +64,7 @@ export default function SummaryDisplay(props) {
           <Typography
             sx={{
               whiteSpace: "nowrap",
-              color: "#616161",
+              color: "text.secondary",
             }}>
             {title}
           </Typography>
